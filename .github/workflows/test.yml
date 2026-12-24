@@ -1,0 +1,26 @@
+# SPDX-FileCopyrightText: 2026 合志壮良
+# SPDX-License-Identifier: MIT
+name: ROS 2 Jazzy
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    container: ros:jazzy-ros-base
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: src/bag_time_left
+      - name: Install test tools
+        run: |
+          apt-get update
+          apt-get install -y python3-colcon-common-extensions python3-pytest ros-jazzy-std-msgs ros-jazzy-ros2run
+      - name: Build and test the installed node
+        shell: bash
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          colcon build --packages-select bag_time_left
+          source install/setup.bash
+          python3 -m pytest -v src/bag_time_left/test
